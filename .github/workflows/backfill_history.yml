@@ -1,0 +1,70 @@
+# Historical backfill — build 1.0 (2026-12-04)
+# One-off: ingests a past date range into its OWN database (data/backfill/nhl_fatigue_<label>.db) so the live
+# data/nhl_fatigue.db and the dashboard are untouched. The main DB is ~74 MB for 751 games and GitHub rejects files
+# over 100 MB, so the backfill is committed gzipped (data/backfill/nhl_fatigue_<label>.db.gz) and the raw .db is not.
+# Used to line FII/FPI up with Kalshi NHL game prices (which start April 2025).
+name: Historical backfill (separate DB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Start (YYYY-MM-DD)"
+        required: true
+        default: "2025-03-15"
+      end_date:
+        description: "End, inclusive (YYYY-MM-DD)"
+        required: true
+        default: "2025-12-31"
+      label:
+        description: "File label"
+        required: true
+        default: "2025"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backfill-history
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      DATABASE_URL: sqlite:///./data/backfill/nhl_fatigue_${{ github.event.inputs.label }}.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Resume from an earlier partial run, if any
+        run: |
+          f=data/backfill/nhl_fatigue_${{ github.event.inputs.label }}.db
+          if [ -f "$f.gz" ]; then gunzip -k "$f.gz"; fi
+      - name: Ingest the range
+        # stop after 5 hours so the partial DB is still committed; re-running the workflow resumes (ingested games are skipped)
+        run: timeout 300m python -m backend.ingest --start-date "${{ github.event.inputs.start_date }}" --end-date "${{ github.event.inputs.end_date }}" || echo "::warning::ingest stopped early (exit $?) - re-run to resume"
+      - name: Summary
+        run: |
+          python - <<'EOF'
+          import sqlite3, os
+          f = os.environ["DATABASE_URL"].replace("sqlite:///", "")
+          c = sqlite3.connect(f)
+          print("games", c.execute("select count(distinct game_id), min(date), max(date) from game_fpi").fetchone())
+          print("ingest_log", c.execute("select status, count(*) from ingest_log group by status").fetchall())
+          EOF
+      - name: Commit gzipped DB
+        run: |
+          f=data/backfill/nhl_fatigue_${{ github.event.inputs.label }}.db
+          gzip -9 -f "$f"
+          ls -la data/backfill
+          git config user.name "fatigue-stats-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "$f.gz"
+          git diff --cached --quiet && exit 0
+          git commit -m "Backfill ${{ github.event.inputs.start_date }}..${{ github.event.inputs.end_date }} (separate DB)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
+          exit 1
