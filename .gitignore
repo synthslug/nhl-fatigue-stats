@@ -4,3 +4,5 @@ __pycache__/
 *.db-journal
 *.db-wal
 *.db-shm
+data/nhl_fatigue.db
+data/backfill/*.db

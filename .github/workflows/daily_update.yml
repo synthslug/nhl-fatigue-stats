@@ -1,4 +1,5 @@
 name: Daily fatigue-stats update
+# build 1.1 (2026-12-08): main DB stored as data/nhl_fatigue.db.gz (unpacked for the run, re-packed after); push retries
 
 on:
   schedule:
@@ -43,6 +44,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Unpack the database (stored gzipped; GitHub rejects files over 100 MB)
+        run: |
+          test -f data/nhl_fatigue.db.gz || { echo "::error::data/nhl_fatigue.db.gz missing"; exit 1; }
+          gunzip -kf data/nhl_fatigue.db.gz
+          python -c "import sqlite3; print(sqlite3.connect('data/nhl_fatigue.db').execute('select count(*) from ingest_log').fetchone()[0])" > /tmp/games_before
+          echo "games before: $(cat /tmp/games_before)"
+
       - name: Run ingestion
         run: |
           FORCE_FLAG=""
@@ -67,6 +75,13 @@ jobs:
         run: |
           git config user.name "fatigue-stats-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/ docs/data/
-          git diff --cached --quiet || git commit -m "Data update: $(date -u +%Y-%m-%d)"
-          git push
+          after=$(python -c "import sqlite3; print(sqlite3.connect('data/nhl_fatigue.db').execute('select count(*) from ingest_log').fetchone()[0])")
+          echo "games after: $after"
+          # never replace the stored database with a smaller one (guards against an empty/partial unpack)
+          if [ "$after" -lt "$(cat /tmp/games_before)" ]; then echo "::error::ingest_log shrank; not saving"; exit 1; fi
+          gzip -9 -f data/nhl_fatigue.db
+          git add data/nhl_fatigue.db.gz data/nhl_box.db docs/data/
+          git diff --cached --quiet && exit 0
+          git commit -m "Data update: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
+          exit 1

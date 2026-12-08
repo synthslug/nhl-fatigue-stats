@@ -14,7 +14,7 @@ data, with zero infrastructure beyond GitHub itself:
 ```
 GitHub Actions (daily cron, 10:00 UTC)
   -> backend/ingest.py       pulls new completed games from the NHL API,
-                              computes FII/FPI, writes to data/nhl_fatigue.db
+                              computes FII/FPI, writes to data/nhl_fatigue.db (stored gzipped as data/nhl_fatigue.db.gz; `gunzip -k` it to use locally)
   -> backend/export_static.py  reads the DB, writes docs/data/*.json
   -> git commit + push        both the DB and the JSON go back into the repo
   -> GitHub Pages             serves docs/ (dashboard + JSON) as a static site
