@@ -1,0 +1,63 @@
+# Boxscore player data (backend/box.py) — build 1.0 (2026-12-08)
+# Manual runs: field check (sample), or a date-range backfill into data/nhl_box.db (own DB; main DB untouched).
+# The daily update also runs `python -m backend.box --days 3`.
+name: Boxscore player data
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Field check only: a YYYY-MM-DD with finished games (prints raw player objects, stores nothing)"
+        required: false
+        default: ""
+      start_date:
+        description: "Backfill start (YYYY-MM-DD)"
+        required: false
+        default: "2025-03-15"
+      end_date:
+        description: "Backfill end, inclusive (YYYY-MM-DD)"
+        required: false
+        default: ""
+      force:
+        description: "Re-fetch games already stored"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: box-data
+  cancel-in-progress: false
+
+jobs:
+  box:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Field check
+        if: github.event.inputs.sample != ''
+        run: python -m backend.box --sample "${{ github.event.inputs.sample }}"
+      - name: Backfill
+        if: github.event.inputs.sample == ''
+        run: |
+          END="${{ github.event.inputs.end_date }}"; [ -z "$END" ] && END=$(date -u -d yesterday +%Y-%m-%d)
+          F=""; [ "${{ github.event.inputs.force }}" = "true" ] && F="--force"
+          python -m backend.box --start-date "${{ github.event.inputs.start_date }}" --end-date "$END" $F
+          ls -la data/nhl_box.db
+      - name: Commit
+        if: github.event.inputs.sample == ''
+        run: |
+          git config user.name "fatigue-stats-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nhl_box.db
+          git diff --cached --quiet && exit 0
+          git commit -m "Boxscore player data backfill"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
+          exit 1

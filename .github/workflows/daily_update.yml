@@ -57,6 +57,9 @@ jobs:
             python -m backend.ingest --days "${{ github.event.inputs.days || '3' }}" $FORCE_FLAG
           fi
 
+      - name: Boxscore player data (own DB, data/nhl_box.db)
+        run: python -m backend.box --days 3 || echo "::warning::boxscore player data step failed (main pipeline unaffected)"
+
       - name: Export static JSON for the dashboard
         run: python -m backend.export_static
 
