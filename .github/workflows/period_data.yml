@@ -1,0 +1,57 @@
+# Per-period fatigue + outcomes (backend/period.py) — build 1.0 (2026-12-18)
+# Builds data/nhl_period.csv.gz (one row per game x team x period) from 2025-09-01 on. Resumable: each run adds up to ~100 min of
+# games. Runs on push of the script, every 3 hours until caught up (cheap no-op after that), and on demand.
+name: Period fatigue data
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["backend/period.py", ".github/workflows/period_data.yml"]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Start (YYYY-MM-DD)"
+        required: false
+        default: "2025-09-01"
+      sample:
+        description: "Field check only: one game id (prints its rows, stores nothing)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: period-data
+  cancel-in-progress: false
+
+jobs:
+  period:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pandas
+      - name: Field check
+        if: github.event.inputs.sample != '' && github.event.inputs.sample != null
+        run: python -m backend.period --sample "${{ github.event.inputs.sample }}"
+      - name: Build
+        if: github.event.inputs.sample == '' || github.event.inputs.sample == null
+        env:
+          PERIOD_MINUTES: "100"
+        run: python -m backend.period --start-date "${{ github.event.inputs.start_date || '2025-09-01' }}"
+      - name: Commit
+        if: github.event.inputs.sample == '' || github.event.inputs.sample == null
+        run: |
+          git config user.name "fatigue-stats-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nhl_period.csv.gz 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Per-period fatigue data"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
+          exit 1
