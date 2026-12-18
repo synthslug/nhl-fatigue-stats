@@ -1,5 +1,9 @@
 """
-Per-period fatigue + outcomes — build 1.0 (2026-12-18).
+Per-period fatigue + outcomes — build 1.1 (2026-12-18).
+
+1.1: blocked shots credited to the SHOOTER's team for attempts (the feed's eventOwnerTeamId on a block may be the blocking team);
+     new columns: blocks (shots blocked by the team, all / top-9), top-9 long shifts split into even strength (5v5 for most of
+     the shift) and special teams, special-teams ice time of the top-9. Writes data/nhl_period_v11.csv.gz (1.0 file kept).
 
 For each finished game (from data/nhl_box.db), fetches the shift chart and play-by-play once and writes one row per
 (game, team, period 1-3) to data/nhl_period.csv.gz:
@@ -24,8 +28,9 @@ from pipeline.shifts import parse_shifts, group_by_player, merge_intervals
 from pipeline.tolls import physical_toll, shift_length_forced_toll, pursuit_toll, zone_time_toll, rush_toll
 from pipeline.roles import compute_role_weights
 from pipeline.fii import combine_tolls, FIIConfig
+from pipeline.strength import build_strength_timeline, overlap_5v5_seconds
 
-OUT = "data/nhl_period.csv.gz"
+OUT = "data/nhl_period_v11.csv.gz"
 BOX = "data/nhl_box.db"
 COMP = ["physical", "shift_forced", "pursuit", "zone_time", "rush"]
 SHOTS = {"shot-on-goal", "missed-shot", "blocked-shot", "goal"}
@@ -46,6 +51,12 @@ def game_rows(game_id, box_players, cfg=FIIConfig()):
     for s in raw_shifts:
         if s.get("teamId") and s.get("teamAbbrev"): abbrev_of[s["teamId"]] = s["teamAbbrev"]
     team_of = {s["player_id"]: s["team_id"] for s in shifts}
+    tl = build_strength_timeline(events)
+    def shooter_team(e):                                          # attempts belong to the shooter's team
+        t = team_of.get(e.get("shooter_id"))
+        if t is None and e.get("type") == "blocked-shot":
+            b = team_of.get(e.get("blocker_id")); t = [x for x in set(team_of.values()) if x != b][0] if b is not None else None
+        return t if t is not None else e.get("team_id")
     teams = sorted(set(team_of.values()))
     if len(teams) != 2: raise RuntimeError(f"expected 2 teams in shifts, got {teams}")
     by_player = {pid: merge_intervals(iv) for pid, iv in group_by_player(shifts).items()}
@@ -92,15 +103,24 @@ def game_rows(game_id, box_players, cfg=FIIConfig()):
                         if b in top[o_team]: absorbed_top[o_team][c] += v
         for t in teams:
             o = [x for x in teams if x != t][0]
-            durs = [min(e, hi) - max(s, lo) for pid in top[t] for s, e in raw_by_player.get(pid, []) if min(e, hi) > max(s, lo)]
+            segs = [(max(s, lo), min(e, hi)) for pid in top[t] for s, e in raw_by_player.get(pid, []) if min(e, hi) > max(s, lo)]
+            durs = [e - s for s, e in segs]
+            es = [overlap_5v5_seconds(tl, s, e) >= 0.5 * (e - s) for s, e in segs]
+            st_s = sum((e - s) - overlap_5v5_seconds(tl, s, e) for s, e in segs)
             hits_taken = [e for e in ev if e.get("type") == "hit" and team_of.get(e.get("hittee_id")) == t]
-            own = [e for e in ev if e.get("team_id") == t]; opp_ev = [e for e in ev if e.get("team_id") == o]
+            blocks = [e for e in ev if e.get("type") == "blocked-shot" and team_of.get(e.get("blocker_id")) == t]
+            shots = [e for e in ev if e.get("type") in SHOTS]
+            own = [e for e in shots if shooter_team(e) == t] + [e for e in ev if e.get("type") not in SHOTS and e.get("team_id") == t]
+            opp_ev = [e for e in shots if shooter_team(e) == o] + [e for e in ev if e.get("type") not in SHOTS and e.get("team_id") == o]
             gf = sum(e["type"] == "goal" for e in own); ga = sum(e["type"] == "goal" for e in opp_ev)
             score[t] += gf
             r = dict(game_id=game_id, team=abbrev_of.get(t), opp=abbrev_of.get(o), period=per,
                      top_shifts=len(durs), top_long60=sum(d > 60 for d in durs), top_long75=sum(d > 75 for d in durs),
                      top_mean_shift=round(sum(durs) / len(durs), 2) if durs else None, top_toi_s=sum(durs),
                      hits_taken=len(hits_taken), hits_taken_top=sum(e.get("hittee_id") in top[t] for e in hits_taken),
+                     top_long60_es=sum(d > 60 and x for d, x in zip(durs, es)), top_long75_es=sum(d > 75 and x for d, x in zip(durs, es)),
+                     top_long60_st=sum(d > 60 and not x for d, x in zip(durs, es)), top_long75_st=sum(d > 75 and not x for d, x in zip(durs, es)),
+                     top_st_s=round(st_s, 1), blocks=len(blocks), blocks_top=sum(e.get("blocker_id") in top[t] for e in blocks),
                      fights=fights.get((per, t), 0), pim=pim.get((per, t), 0),
                      gf=gf, ga=ga,
                      sog_f=sum(e["type"] in ("shot-on-goal", "goal") for e in own), sog_a=sum(e["type"] in ("shot-on-goal", "goal") for e in opp_ev),

@@ -1,4 +1,4 @@
-# Per-period fatigue + outcomes (backend/period.py) — build 1.0 (2026-12-18)
+# Per-period fatigue + outcomes (backend/period.py) — build 1.1 (2026-12-18): writes data/nhl_period_v11.csv.gz
 # Builds data/nhl_period.csv.gz (one row per game x team x period) from 2025-09-01 on. Resumable: each run adds up to ~100 min of
 # games. Runs on push of the script, every 3 hours until caught up (cheap no-op after that), and on demand.
 name: Period fatigue data
@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "fatigue-stats-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/nhl_period.csv.gz 2>/dev/null || exit 0
+          git add data/nhl_period.csv.gz data/nhl_period_v11.csv.gz 2>/dev/null || exit 0
           git diff --cached --quiet && exit 0
           git commit -m "Per-period fatigue data"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
