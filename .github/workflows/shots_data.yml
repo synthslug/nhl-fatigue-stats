@@ -1,0 +1,47 @@
+# Shot-level play-by-play (backend/shots.py) — build 1.0 (2026-12-21): writes data/nhl_shots.csv.gz for goalie research.
+# Resumable: each run adds up to ~100 min of games. Runs on push of the script, every 3 hours (cheap no-op once caught up), on demand.
+name: Shot data
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["backend/shots.py", ".github/workflows/shots_data.yml"]
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Start (YYYY-MM-DD)"
+        required: false
+        default: "2025-09-01"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shots-data
+  cancel-in-progress: false
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pandas
+      - name: Build
+        env:
+          SHOTS_MINUTES: "100"
+        run: python -m backend.shots --start-date "${{ github.event.inputs.start_date || '2025-09-01' }}"
+      - name: Commit
+        run: |
+          git config user.name "fatigue-stats-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nhl_shots.csv.gz 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Shot-level play-by-play"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
+          exit 1
