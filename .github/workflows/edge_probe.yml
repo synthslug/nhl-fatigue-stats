@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 jobs:
   probe:
+    permissions: {contents: write}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -15,5 +16,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install requests
       - run: python tools/edge_probe.py | tee edge_probe.txt
-      - uses: actions/upload-artifact@v4
-        with: {name: edge-probe, path: edge_probe.txt}
+      - run: |
+          git config user.name "fatigue-stats-bot"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p tools/out && mv edge_probe.txt tools/out/ && git add tools/out/edge_probe.txt && git commit -m "EDGE probe output"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 10; done

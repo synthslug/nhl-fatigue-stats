@@ -1,4 +1,4 @@
-# edge_probe.py — build 1.0 (2026-12-21): one-off. Prints the SHAPE of NHL EDGE responses (keys, array lengths, one element)
+# edge_probe.py — build 1.1 (2026-12-21): one-off (1.1: output committed to tools/out). Prints the SHAPE of NHL EDGE responses (keys, array lengths, one element)
 # for Quinn Hughes (8480800), to see whether any endpoint gives per-game or per-period skating distance / speed.
 import json, requests
 B = "https://api-web.nhle.com/v1/edge"
