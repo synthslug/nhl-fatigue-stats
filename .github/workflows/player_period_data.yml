@@ -1,0 +1,35 @@
+# Per-player, per-period ice time / shifts / rest (backend/player_period.py) — build 1.0 (2026-12-21): data/nhl_player_period.csv.gz
+# Resumable (~100 min of games per run). Runs on push of the script, every 3 hours (cheap no-op once caught up), on demand.
+name: Player period data
+on:
+  push:
+    branches: [main, master]
+    paths: ["backend/player_period.py", ".github/workflows/player_period_data.yml"]
+  schedule:
+    - cron: "53 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: player-period-data
+  cancel-in-progress: false
+jobs:
+  pp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pandas
+      - env: {PP_MINUTES: "100"}
+        run: python -m backend.player_period --start-date 2025-09-01
+      - name: Commit
+        run: |
+          git config user.name "fatigue-stats-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nhl_player_period.csv.gz 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Per-player period data"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && exit 0; sleep $((i*10)); done
+          exit 1
