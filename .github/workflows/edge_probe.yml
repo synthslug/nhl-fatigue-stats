@@ -1,0 +1,19 @@
+# One-off: print the shape of NHL EDGE responses (tools/edge_probe.py 1.0). Runs on push of the probe.
+name: EDGE probe
+on:
+  push:
+    branches: [main, master]
+    paths: ["tools/edge_probe.py", ".github/workflows/edge_probe.yml"]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - run: python tools/edge_probe.py | tee edge_probe.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: edge-probe, path: edge_probe.txt}
