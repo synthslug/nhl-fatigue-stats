@@ -1,0 +1,473 @@
+============================== skater-skating-distance-detail/8480800/now
+skatingDistanceLast10: list[10]
+  [0] ->
+    gameCenterLink = /gamecenter/mtl-vs-min/2026/12/19/2026020573
+    gameDate = 2026-12-19
+    playerOnHomeTeam = True
+    distanceSkatedAll: dict
+      imperial = 4.3506
+      metric = 7.0015
+    toiAll = 1820
+    distanceSkatedEven: dict
+      imperial = 3.0685
+      metric = 4.9382
+    toiEven = 1259
+    distanceSkatedPP: dict
+      imperial = 1.2821
+      metric = 2.0633
+    toiPP = 561
+    homeTeam: dict
+      commonName: dict
+        default = Wild
+      placeNameWithPreposition: dict
+        default = Minnesota
+        fr = du Minnesota
+      abbrev = MIN
+      teamLogo: dict
+        light = https://assets.nhle.com/logos/nhl/svg/MIN_light.svg
+        dark = https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg
+      slug = minnesota-wild-30
+    awayTeam: dict
+      commonName: dict
+        default = Canadiens
+      placeNameWithPreposition: dict
+        default = Montréal
+        fr = de Montréal
+      abbrev = MTL
+      teamLogo: dict
+        light = https://assets.nhle.com/logos/nhl/svg/MTL_light.svg
+        dark = https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg
+      slug = montreal-canadiens-8
+skatingDistanceDetails: list[4]
+  [0] ->
+    strengthCode = all
+    distanceTotal: dict
+      imperial = 134.3658
+      metric = 216.2302
+      percentile = 0.9751
+      leagueAvg: dict
+        imperial = 68.3512
+        metric = 109.9952
+    distancePer60: dict
+      imperial = 8.9513
+      metric = 14.4049
+      percentile = 0.9091
+      leagueAvg: dict
+        imperial = 8.5067
+        metric = 13.6895
+    distanceMaxGame: dict
+      imperial = 5.1163
+      metric = 8.2335
+      percentile = 0.9964
+      leagueAvg: dict
+        imperial = 3.1898
+        metric = 5.1332
+      overlay: dict
+        player: dict
+          firstName: dict
+            default = Quinn
+          lastName: dict
+            default = Hughes
+        gameDate = 2026-12-15
+        awayTeam: dict
+          abbrev = TOR
+          score = 2
+        homeTeam: dict
+          abbrev = MIN
+          score = 3
+        gameOutcome: dict
+          lastPeriodType = OT
+          otPeriods = 1
+        periodDescriptor: dict
+          maxRegulationPeriods = 3
+          number = 2
+          periodType = REG
+        gameType = 2
+    distanceMaxPeriod: dict
+      imperial = 1.8595
+      metric = 2.9924
+      percentile = 0.9893
+      leagueAvg: dict
+        imperial = 1.255
+        metric = 2.0196
+      overlay: dict
+        player: dict
+          firstName: dict
+            default = Quinn
+          lastName: dict
+            default = Hughes
+        gameDate = 2026-12-10
+        awayTeam: dict
+          abbrev = MIN
+          score = 4
+        homeTeam: dict
+          abbrev = CBJ
+          score = 7
+        gameOutcome: dict
+          lastPeriodType = REG
+        periodDescriptor: dict
+          maxRegulationPeriods = 3
+          number = 2
+          periodType = REG
+        gameType = 2
+============================== skater-skating-speed-detail/8480800/now
+topSkatingSpeeds: list[10]
+  [0] ->
+    gameCenterLink = /gamecenter/min-vs-van/2026/10/25/2026020184
+    gameDate = 2026-10-25
+    gameType = 2
+    playerOnHomeTeam = False
+    skatingSpeed: dict
+      imperial = 21.8325
+      metric = 35.136
+    timeInPeriod = 12:01
+    periodDescriptor: dict
+      number = 3
+      periodType = REG
+      maxRegulationPeriods = 3
+    homeTeam: dict
+      commonName: dict
+        default = Canucks
+      placeNameWithPreposition: dict
+        default = Vancouver
+        fr = de Vancouver
+      abbrev = VAN
+      teamLogo: dict
+        light = https://assets.nhle.com/logos/nhl/svg/VAN_light.svg
+        dark = https://assets.nhle.com/logos/nhl/svg/VAN_dark.svg
+      slug = vancouver-canucks-23
+    awayTeam: dict
+      commonName: dict
+        default = Wild
+      placeNameWithPreposition: dict
+        default = Minnesota
+        fr = du Minnesota
+      abbrev = MIN
+      teamLogo: dict
+        light = https://assets.nhle.com/logos/nhl/svg/MIN_light.svg
+        dark = https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg
+      slug = minnesota-wild-30
+skatingSpeedDetails: dict
+  maxSkatingSpeed: dict
+    imperial = 21.8325
+    metric = 35.1359
+    percentile = 0.6584
+    leagueAvg: dict
+      imperial = 21.4331
+      metric = 34.4932
+    overlay: dict
+      player: dict
+        firstName: dict
+          default = Quinn
+        lastName: dict
+          default = Hughes
+      gameDate = 2026-10-25
+      awayTeam: dict
+        abbrev = MIN
+        score = 4
+      homeTeam: dict
+        abbrev = VAN
+        score = 2
+      gameOutcome: dict
+        lastPeriodType = REG
+      periodDescriptor: dict
+        maxRegulationPeriods = 3
+        number = 3
+        periodType = REG
+      timeInPeriod = 12:01
+      gameType = 2
+  burstsOver22: dict
+    value = 0
+    percentile = 0.0036
+    leagueAvg = 0.5816
+  bursts20To22: dict
+    value = 38
+    percentile = 0.8968
+    leagueAvg = 16.0248
+  bursts18To20: dict
+    value = 203
+    percentile = 0.9502
+    leagueAvg = 93.7447
+============================== skater-detail/8480800/now
+player: dict
+  id = 8480800
+  firstName: dict
+    default = Quinn
+  lastName: dict
+    default = Hughes
+  birthDate = 1999-10-14
+  shootsCatches = L
+  sweaterNumber = 43
+  position = D
+  slug = quinn-hughes-8480800
+  headshot = https://assets.nhle.com/mugs/nhl/20262027/MIN/8480800.png
+  goals = 8
+  assists = 33
+  points = 41
+  gamesPlayed = 32
+  team: dict
+    commonName: dict
+      default = Wild
+    placeNameWithPreposition: dict
+      default = Minnesota
+      fr = du Minnesota
+    abbrev = MIN
+    teamLogo: dict
+      light = https://assets.nhle.com/logos/nhl/svg/MIN_light.svg
+      dark = https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg
+seasonsWithEdgeStats: list[6]
+  [0] ->
+    id = 20212022
+    gameTypes: list[1]
+      [0] ->
+topShotSpeed: dict
+  imperial = 89.99
+  metric = 144.8249
+  percentile = 0.509
+  leagueAvg: dict
+    imperial = 88.4128
+    metric = 142.2865
+  overlay: dict
+    player: dict
+      firstName: dict
+        default = Quinn
+      lastName: dict
+        default = Hughes
+    gameDate = 2026-11-14
+    awayTeam: dict
+      abbrev = MIN
+      score = 6
+    homeTeam: dict
+      abbrev = BOS
+      score = 2
+    gameOutcome: dict
+      lastPeriodType = REG
+    periodDescriptor: dict
+      maxRegulationPeriods = 3
+      number = 1
+      periodType = REG
+    timeInPeriod = 04:55
+    gameType = 2
+skatingSpeed: dict
+  speedMax: dict
+    imperial = 21.8325
+    metric = 35.1359
+    percentile = 0.6584
+    leagueAvg: dict
+      imperial = 21.4331
+      metric = 34.4932
+    overlay: dict
+      player: dict
+        firstName: dict
+          default = Quinn
+        lastName: dict
+          default = Hughes
+      gameDate = 2026-10-25
+      awayTeam: dict
+        abbrev = MIN
+        score = 4
+      homeTeam: dict
+        abbrev = VAN
+        score = 2
+      gameOutcome: dict
+        lastPeriodType = REG
+      periodDescriptor: dict
+        maxRegulationPeriods = 3
+        number = 3
+        periodType = REG
+      timeInPeriod = 12:01
+      gameType = 2
+  burstsOver20: dict
+    value = 38
+    percentile = 0.8897
+    leagueAvg: dict
+      value = 16.6064
+totalDistanceSkated: dict
+  imperial = 134.3658
+  metric = 216.2302
+  percentile = 0.9751
+  leagueAvg: dict
+    imperial = 68.3512
+    metric = 109.9952
+distanceMaxGame: dict
+  imperial = 5.1163
+  metric = 8.2335
+  percentile = 0.9964
+  leagueAvg: dict
+    imperial = 3.1898
+    metric = 5.1332
+  overlay: dict
+    player: dict
+      firstName: dict
+        default = Quinn
+      lastName: dict
+        default = Hughes
+    gameDate = 2026-12-15
+    awayTeam: dict
+      abbrev = TOR
+      score = 2
+    homeTeam: dict
+      abbrev = MIN
+      score = 3
+    gameOutcome: dict
+      lastPeriodType = OT
+      otPeriods = 1
+    periodDescriptor: dict
+      maxRegulationPeriods = 3
+      number = 2
+      periodType = REG
+    gameType = 2
+sogSummary: list[4]
+  [0] ->
+    locationCode = all
+    shots = 84
+    shotsPercentile = 0.9645
+    shotsLeagueAvg = 31.9184
+    goals = 8
+    goalsPercentile = 0.9681
+    goalsLeagueAvg = 2.0567
+    shootingPctg = 0.0952
+    shootingPctgPercentile = 0.8095
+    shootingPctgLeagueAvg = 0.0644
+sogDetails: list[17]
+  [0] ->
+    area = Behind the Net
+    shots = 0
+    shotsPercentile = 0.922
+zoneTimeDetails: dict
+  offensiveZonePctg = 0.47430286
+  offensiveZonePercentile = 0.982683982684
+  offensiveZoneLeagueAvg = 0.41801316
+  offensiveZoneEvPctg = 0.44979072
+  offensiveZoneEvPercentile = 0.9393939393939
+  offensiveZoneEvLeagueAvg = 0.41934986
+  neutralZonePctg = 0.17512649
+  neutralZonePercentile = 0.2337662337662
+  neutralZoneLeagueAvg = 0.1840152
+  defensiveZonePctg = 0.35057064
+  defensiveZonePercentile = 0.982683982684
+  defensiveZoneLeagueAvg = 0.39797164
+============================== skater-zone-time/8480800/now
+zoneTimeDetails: list[4]
+  [0] ->
+    strengthCode = all
+    offensiveZonePctg = 0.47430286
+    offensiveZonePercentile = 0.982683982684
+    offensiveZoneLeagueAvg = 0.41801316
+    neutralZonePctg = 0.17512649
+    neutralZonePercentile = 0.2337662337662
+    neutralZoneLeagueAvg = 0.1840152
+    defensiveZonePctg = 0.35057064
+    defensiveZonePercentile = 0.982683982684
+    defensiveZoneLeagueAvg = 0.39797164
+zoneStarts: dict
+  offensiveZoneStartsPctg = 0.3893
+  offensiveZoneStartsPctgPercentile = 0.819
+  neutralZoneStartsPctg = 0.3427
+  neutralZoneStartsPctgPercentile = 0.3907
+  defensiveZoneStartsPctg = 0.268
+  defensiveZoneStartsPctgPercentile = 0.8366
+============================== team-skating-distance-detail/23/now
+skatingDistanceLast10: list[10]
+  [0] ->
+    gameCenterLink = /gamecenter/sjs-vs-van/2026/12/19/2026020575
+    gameDate = 2026-12-19
+    isHomeTeam = True
+    toiAll = 17943
+    distanceSkatedAll: dict
+      imperial = 44.0233
+      metric = 70.8485
+    toiEven = 16383
+    distanceSkatedEven: dict
+      imperial = 40.8406
+      metric = 65.7264
+    toiPP = 600
+    distanceSkatedPP: dict
+      imperial = 1.4462
+      metric = 2.3274
+    toiPK = 960
+    distanceSkatedPK: dict
+      imperial = 1.7365
+      metric = 2.7947
+    homeTeam: dict
+      commonName: dict
+        default = Canucks
+      placeNameWithPreposition: dict
+        default = Vancouver
+        fr = de Vancouver
+      teamLogo: dict
+        light = https://assets.nhle.com/logos/nhl/svg/VAN_light.svg
+        dark = https://assets.nhle.com/logos/nhl/svg/VAN_dark.svg
+    awayTeam: dict
+      commonName: dict
+        default = Sharks
+      placeNameWithPreposition: dict
+        default = San Jose
+        fr = de San Jose
+      teamLogo: dict
+        light = https://assets.nhle.com/logos/nhl/svg/SJS_light.svg
+        dark = https://assets.nhle.com/logos/nhl/svg/SJS_dark.svg
+skatingDistanceDetails: list[12]
+  [0] ->
+    strengthCode = all
+    positionCode = all
+    distanceTotal: dict
+      imperial = 1695.696
+      metric = 2728.825
+      rank = 11
+      leagueAvg: dict
+        imperial = 1660.7534
+        metric = 2672.5932
+    distancePer60: dict
+      imperial = 8.9993
+      metric = 14.4823
+      rank = 31
+      leagueAvg: dict
+        imperial = 9.1831
+        metric = 14.7781
+    distanceMaxGame: dict
+      imperial = 47.7729
+      metric = 76.8793
+      rank = 29
+      leagueAvg: dict
+        imperial = 48.7867
+        metric = 78.5107
+      overlay: dict
+        gameDate = 2026-10-27
+        awayTeam: dict
+          abbrev = VAN
+          score = 6
+        homeTeam: dict
+          abbrev = ANA
+          score = 5
+        gameOutcome: dict
+          lastPeriodType = OT
+          otPeriods = 1
+        periodDescriptor: dict
+          maxRegulationPeriods = 3
+          number = 2
+          periodType = REG
+        gameType = 2
+    distanceMaxPeriod: dict
+      imperial = 16.3016
+      metric = 26.2336
+      rank = 29
+      leagueAvg: dict
+        imperial = 16.5875
+        metric = 26.6937
+      overlay: dict
+        gameDate = 2026-09-29
+        awayTeam: dict
+          abbrev = VAN
+          score = 6
+        homeTeam: dict
+          abbrev = EDM
+          score = 5
+        gameOutcome: dict
+          lastPeriodType = OT
+          otPeriods = 1
+        periodDescriptor: dict
+          maxRegulationPeriods = 3
+          number = 2
+          periodType = REG
+        gameType = 2
